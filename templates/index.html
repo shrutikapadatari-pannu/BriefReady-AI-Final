@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — AI Project Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- SPLASH / HOME SCREEN -->
+  <section id="homeScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="brand-badge">TEAM TECHSPHERE • FINAL ROUND</div>
+      <h1 class="splash-title">BriefReady</h1>
+      <p class="splash-subtitle">AI Project Intelligence</p>
+      <p class="splash-desc">
+        Convert informal client messages & RFP documents into verified, development-ready project briefs with zero assumptions.
+      </p>
+      <button id="enterWorkspaceBtn" class="btn-primary btn-lg">Enter Workspace →</button>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="backBtn" class="btn-ghost hidden" title="Return to input workspace">← Back</button>
+        <div class="logo-mark">BriefReady <span class="logo-tag">AI Project Intelligence</span></div>
+      </div>
+      <div class="topbar-right">
+        <span id="stepIndicator" class="step-pill">Step 01 • Requirement Intake</span>
+        <button id="newRequestBtn" class="btn-outline hidden">+ New Request</button>
+      </div>
+    </header>
+
+    <!-- PAGE 1: REQUIREMENT INTAKE -->
+    <main id="inputView" class="container intake-container">
+      <div class="intake-header">
+        <h2>Audit a Client Project Request</h2>
+        <p>Select your domain profile, paste an informal message or upload an RFP document, and detect gaps before coding begins.</p>
+      </div>
+
+      <div class="intake-card">
+        <div class="intake-controls-row">
+          <div class="control-group">
+            <label for="domainSelect">Domain Requirement Profile</label>
+            <select id="domainSelect" class="select-input">
+              <option value="General Software">General Software</option>
+              <option value="Web & Mobile App">Web & Mobile App</option>
+              <option value="E-Commerce">E-Commerce</option>
+              <option value="AI / ML Solution">AI / ML Solution</option>
+              <option value="Enterprise SaaS">Enterprise SaaS</option>
+            </select>
+          </div>
+
+          <div class="control-group upload-group">
+            <label for="rfpFileInput">Multi-Format Document Ingestion</label>
+            <div class="upload-row">
+              <input type="file" id="rfpFileInput" accept=".pdf,.docx,.txt,.md" hidden />
+              <button type="button" id="uploadTriggerBtn" class="btn-outline">📄 Upload RFP (.pdf, .docx, .txt)</button>
+              <span id="uploadedFileName" class="file-status">No file attached</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="textarea-wrapper">
+          <div class="textarea-label-row">
+            <label for="requestInput">Client Request / Meeting Notes</label>
+            <button type="button" id="loadSampleBtn" class="btn-link">Insert Sample Request</button>
+          </div>
+          <textarea
+            id="requestInput"
+            rows="9"
+            placeholder="Paste client email, WhatsApp message, or upload a .pdf/.docx RFP above...&#10;Example: I want to build an online shopping website for my clothing business. Customers should be able to view different clothes and purchase products. The website should look modern and attractive. I want it completed as soon as possible."
+          ></textarea>
+          <div class="textarea-footer">
+            <span id="charCount">0 characters (minimum 15)</span>
+            <span id="inputError" class="error-text hidden"></span>
+          </div>
+        </div>
+
+        <div class="intake-actions">
+          <button id="analyzeBtn" class="btn-primary btn-lg">
+            <span id="analyzeBtnText">Analyse Request →</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- PAGE 2: EXECUTIVE INTELLIGENCE REPORT -->
+    <main id="resultsView" class="container report-container hidden">
+
+      <!-- TOP READINESS & VERSION BANNER -->
+      <section class="readiness-banner">
+        <div class="readiness-score-box">
+          <div class="score-ring" id="scoreRing">
+            <span id="readinessScoreValue">0%</span>
+          </div>
+          <div>
+            <div class="banner-eyebrow">
+              <span id="briefVersionBadge" class="version-badge">Brief v1.0</span>
+              <span id="domainBadge" class="domain-badge">General Software</span>
+            </div>
+            <h2 id="readinessVerdictTitle">Brief Readiness Score</h2>
+            <p id="executiveSummary" class="summary-text"></p>
+          </div>
+        </div>
+
+        <div class="export-toolbar">
+          <button id="copyBriefBtn" class="btn-outline">📋 Copy Brief</button>
+          <button id="downloadTxtBtn" class="btn-outline">⬇ Download .txt</button>
+          <button id="downloadMdBtn" class="btn-outline">⬇ SOW (.md)</button>
+          <button id="exportPdfBtn" class="btn-primary">🖨 Export SOW (PDF)</button>
+        </div>
+      </section>
+
+      <!-- KPI METRIC CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi-card kpi-confirmed">
+          <span class="kpi-label">Confirmed</span>
+          <strong id="kpiConfirmed" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card kpi-unclear">
+          <span class="kpi-label">Unclear</span>
+          <strong id="kpiUnclear" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card kpi-missing">
+          <span class="kpi-label">Missing</span>
+          <strong id="kpiMissing" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card kpi-vague">
+          <span class="kpi-label">Vague Words</span>
+          <strong id="kpiVague" class="kpi-value">0</strong>
+        </div>
+      </section>
+
+      <!-- ORIGINAL REQUEST REFERENCE -->
+      <section class="card original-request-card">
+        <h3>Original Client Request</h3>
+        <blockquote id="originalRequestDisplay"></blockquote>
+      </section>
+
+      <!-- 4-CARD EVIDENCE & GAP ANALYSIS -->
+      <section class="analysis-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>✅ Confirmed Requirements</h3>
+            <span class="badge badge-green">Quoted Evidence</span>
+          </div>
+          <ul id="confirmedList" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>⚠️ Unclear Requirements</h3>
+            <span class="badge badge-amber">Needs Definition</span>
+          </div>
+          <ul id="unclearList" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>❌ Missing Information</h3>
+            <span class="badge badge-red">Unresolved Decisions</span>
+          </div>
+          <ul id="missingList" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>🔍 Vague Word Detection</h3>
+            <span class="badge badge-purple">Subjective Terms</span>
+          </div>
+          <ul id="vagueList" class="item-list"></ul>
+        </div>
+      </section>
+
+      <!-- DOMAIN CHECKLIST AUDIT -->
+      <section class="card">
+        <div class="card-header">
+          <h3>🛡️ Domain-Specific Technical Audit</h3>
+          <span id="auditDomainLabel" class="badge badge-blue">Checklist</span>
+        </div>
+        <div id="domainAuditGrid" class="audit-grid"></div>
+      </section>
+
+      <!-- INTERACTIVE CLIENT CLARIFICATION LOOP -> BRIEF V2.0 -->
+      <section class="card clarification-card">
+        <div class="card-header">
+          <div>
+            <h3>💬 Interactive Client Clarification Loop</h3>
+            <p class="card-subtext">Enter client replies below and regenerate to lock in <strong>Brief v2.0</strong> (replacing "To be confirmed" fields).</p>
+          </div>
+          <button id="regenerateBtn" class="btn-primary">
+            <span id="regenerateBtnText">↻ Regenerate Brief (v2.0)</span>
+          </button>
+        </div>
+        <div id="clarificationError" class="error-text hidden"></div>
+        <div id="questionsList" class="questions-list"></div>
+      </section>
+
+      <!-- EDITABLE PROJECT BRIEF & DELIVERABLES -->
+      <section class="brief-deliverables-grid">
+        <div class="card brief-editor-card">
+          <div class="card-header">
+            <div>
+              <h3>📄 Editable Structured Project Brief</h3>
+              <p class="card-subtext">Click any section below to edit inline before exporting your Statement of Work.</p>
+            </div>
+            <span id="editorVersionTag" class="version-badge">v1.0</span>
+          </div>
+          <div id="editableBrief" class="editable-brief" contenteditable="true"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>📦 Deliverables Checklist</h3>
+            <span class="badge badge-blue">Scope Status</span>
+          </div>
+          <ul id="deliverablesList" class="deliverables-list"></ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
